@@ -1,0 +1,85 @@
+===============================================================================
+  UNIDESAPEGO UNIFOR — FULL INTEGRATION GUIDE (BACKEND, POSTGRESQL & FRONTEND)
+===============================================================================
+
+This document describes the end-to-end integration between the Python/Flask API,
+the PostgreSQL database, and the React frontend.
+
+-------------------------------------------------------------------------------
+1. INTEGRATION SUMMARY
+-------------------------------------------------------------------------------
+
+Backend Engine:
+  - Framework: Python / Flask with Flask-SQLAlchemy, Flask-CORS, Gunicorn
+  - Location: backend/run.py
+  - Database: PostgreSQL (configured via DATABASE_URL)
+  - Features: Multi-criteria filtering, views counter, synchronized favorites,
+              auth with student badge, seed listings on startup.
+
+Frontend Engine:
+  - Framework: React 18 / Vite
+  - Location: frontend/src/
+  - HTTP Layer: frontend/src/services/api.js (Native fetch client)
+  - Services: productService.js, authService.js
+  - I18n: LanguageContext.jsx (Bilingual English / Portuguese switcher)
+
+-------------------------------------------------------------------------------
+2. API CONTRACT SPECIFICATIONS
+-------------------------------------------------------------------------------
+
+List Products:
+  GET /api/products
+  Query parameters:
+    - q: Text search (title, description, category, location)
+    - category: Filter by category (e.g. 'Eletrônicos & Hardware', 'Doação')
+    - bloco: Campus location block
+    - condition: Item condition
+    - sortBy: 'recent', 'popular', 'price-asc', 'price-desc'
+    - user_id: Filter favorites for specific user
+    - onlyFavorites: 'true' / 'false'
+
+Create Product:
+  POST /api/products
+  Body JSON:
+    {
+      "titulo": "Kit Arduino Uno R3",
+      "descricao": "Includes sensors and jumper cables",
+      "preco": 110.0,
+      "is_doacao": false,
+      "categoria": "Eletrônicos & Hardware",
+      "condicao": "Seminovo",
+      "localizacao": "Bloco N (CCT)",
+      "imagem": "https://...",
+      "usuario_id": 1
+    }
+
+Track Real Views:
+  POST /api/products/<id>/view
+  Response: { "status": "ok", "id": 1, "views": 85 }
+
+Toggle Favorite:
+  POST /api/products/<id>/favorite
+  Body JSON: { "usuario_id": 1 }
+  Response: { "favorited": true, "totalFavorites": 3 }
+
+Delete Product:
+  DELETE /api/products/<id>
+  Response: { "status": "deleted" }
+
+Health Probe:
+  GET /api/health
+  Response: { "status": "online", "database_status": "conectado" }
+
+-------------------------------------------------------------------------------
+3. LOCAL VERIFICATION
+-------------------------------------------------------------------------------
+
+Backend:
+  cd backend
+  python run.py
+  # Endpoint: http://localhost:5000/api/health
+
+Frontend:
+  cd frontend
+  npm run dev
+  # Application: http://localhost:5173

@@ -1,103 +1,157 @@
-UniDesapego 
+# UniDesapego — Campus Circular Economy Marketplace
 
-Plataforma de Economia Circular para a comunidade do Campus UNIFOR.
-Projeto desenvolvido para o Desafio Técnico do Processo Seletivo - Laboratório Vortex.
+A modern, bilingual circular economy platform built for the **UNIFOR (University of Fortaleza)** campus community.
+Developed for the Technical Challenge — Vortex Innovation Laboratory.
 
-Autor: Ana Luiza Dos Santos Souza (Ciência da Computação - 2520530 - 3° semestre)
+**Author:** Ana Luiza Dos Santos Souza (Computer Science — 3rd Semester)
 
-**Sobre o Projeto**
+[![React](https://img.shields.io/badge/Frontend-React%20%7C%20Vite%20%7C%20TailwindCSS-61DAFB?logo=react&logoColor=white)](https://vitejs.dev/)
+[![Backend](https://img.shields.io/badge/Backend-Python%20%7C%20Flask%20%7C%20SQLAlchemy-3776AB?logo=python&logoColor=white)](https://flask.palletsprojects.com/)
+[![Database](https://img.shields.io/badge/Database-PostgreSQL-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Deploy](https://img.shields.io/badge/Deploy-Vercel%20%7C%20Render-black?logo=vercel&logoColor=white)](https://vercel.com/)
+[![Bilingual](https://img.shields.io/badge/I18n-English%20%7C%20Portuguese-brightgreen)](#)
 
-O UniDesapego é um marketplace universitário focado na economia circular. O objetivo é permitir que estudantes cadastrem itens para doação ou venda (livros de cálculo, kits Arduino, jalecos, etc.), facilitando o acesso a materiais para calouros e veteranos e promovendo a sustentabilidade no campus.
+---
 
-**Tecnologias Utilizadas**
+## 📌 Project Overview
 
-Frontend: React, Vite, Tailwind CSS v4, Lucide React.
-Design e UI: Figma (Criação de iconografia autoral e prototipação).
-Backend: Python, Flask, Flask-CORS.
-Banco de Dados: PostgreSQL (Migrado para produção no Render) + SQLAlchemy (ORM).
-PWA: Implementação nativa via manifest.json e sw.js para instalação como aplicativo mobile.
-Infraestrutura e Deploy: Vercel (Frontend), Render (Backend), UptimeRobot (Monitoramento de disponibilidade/Keep-alive da API).
+**UniDesapego** is a university marketplace focused on sustainability and campus circular economy. It enables students to buy, sell, or donate study materials (Calculus textbooks, Arduino & robotics kits, laboratory coats, electronics, dorm furniture, and more).
 
-**Como Executar o Projeto Localmente**
+By connecting freshmen and senior students directly within specific university campus blocks, it reduces educational costs, avoids waste, and promotes an active community exchange.
 
-Pré-requisitos
-Node.js instalado.
-Python 3.x instalado.
-Rodando o Frontend
-Entre na pasta do frontend: cd frontend
-Instale as dependências: npm install
-Inicie o servidor: npm run dev
-Acesse no navegador: http://localhost:5173
-Rodando o Backend
-Entre na pasta do backend: cd backend
-Ative a máquina virtual: .\.venv\Scripts\activate (Windows) ou source venv/bin/activate (Mac/Linux)
-Instale as dependências: pip install -r requirements.txt
-Rode a API: python run.py
+---
 
-**Diário de Bordo da IA (GenAI)**
+## ✨ Key Features
 
-Conforme solicitado no edital, utilizei Inteligência Artificial Generativa como ferramenta de produtividade e pair programming durante o desenvolvimento, mantendo o senso crítico sobre o código gerado.
+- **🌐 Bilingual Interface (EN / PT):** Built-in instant language switcher allowing recruiters and international visitors to navigate seamlessly in English or Portuguese.
+- **🔄 Complete Circular Marketplace:** Dedicated categories for free donations (`Doações / Free Donations`) and affordable campus essentials.
+- **🎓 Verified Student Badge:** Automatic verification for users registering with their institutional university email (`@unifor.br` / `@edu.unifor.br`).
+- **📍 Campus Block Handover Points:** Real filtering by university blocks (Block N, Block T, Block D, Central Library, Student Center) to make physical item exchanges safe and immediate.
+- **👁️ Atomic Real-time Views Counter:** Tracks listing engagement directly in PostgreSQL with an optimized view increment endpoint.
+- **❤️ Favorites & Saved Items:** Synchronized favorites system with quick toggling and filtering.
+- **💬 Direct WhatsApp Contact:** Instant pre-filled messaging generator specifying item title, price/donation status, and meeting location.
+- **📱 Progressive Web App (PWA):** Native installation support via `manifest.json` and service worker caching for mobile and desktop devices.
+- **🔒 Secure Authentication:** User registration, bcrypt password hashing, and profile lookup.
 
-1. Ferramentas Utilizadas
+---
 
--Google Gemini: Utilizado para planejamento da arquitetura do projeto, debug de erros complexos de compilação e estruturação do PWA.
+## 🛠️ Tech Stack & Architecture
 
--Google AI Studio: Utilizado para a ideação inicial e geração da base estrutural da interface (HTML/Tailwind) a partir de uma paleta de cores pré-definida.
+### **Frontend**
+- **Library & Build Tool:** React 18, Vite
+- **Styling:** Tailwind CSS, responsive utility system with custom color palette
+- **Icons:** Lucide React
+- **Internationalization:** Custom lightweight React I18n context with persistence
+- **Hosting:** Vercel
 
--GitHub Copilot: Integrado ao VS Code, atuou como assistente de micro-tarefas, autocompletando blocos repetitivos de JSX e auxiliando na rápida correção de erros de linting (ESLint).
+### **Backend**
+- **Runtime & Framework:** Python 3.x, Flask, Flask-CORS
+- **ORM & Data Mapping:** SQLAlchemy (Flask-SQLAlchemy)
+- **Production Server:** Gunicorn WSGI
+- **Database:** PostgreSQL (Hosted on cloud / Render)
+- **Hosting:** Render Web Service
+- **Monitoring & Keep-Alive:** UptimeRobot automated pings to prevent cloud cold starts
 
-2. Estratégia de Engenharia de Prompts
+---
 
-Exemplos de prompts reais utilizados para destravar o desenvolvimento e guiar a IA:
+## 🚀 Getting Started Locally
 
-"Crie a estrutura de componentes React para um marketplace universitário chamado UniDesapego, incluindo categorias de produtos como 'Eletrônicos & Hardware' e 'Livros & Apostilas'. Quero o design usando Tailwind CSS."
+### **Prerequisites**
+- [Node.js](https://nodejs.org/) (v18+)
+- [Python 3.10+](https://www.python.org/)
+- [PostgreSQL](https://www.postgresql.org/) (or use SQLite local fallback)
 
-(No Google AI Studio): "Gere a interface base para uma plataforma de desapego universitário. Utilize estritamente esta paleta de cores institucionais [HEX codes] e estruture os cards de produtos com foco em conversão."
+### **1. Running the Backend (Python / Flask)**
+```bash
+# Navigate to backend directory
+cd backend
 
-"Meu Vite está dando o erro '[postcss] ENOENT: no such file or directory... tailwindcss'. O arquivo index.css está importando o Tailwind. Como configuro o vite.config.js corretamente para resolver isso sem quebrar a tela de PWA?"
+# Create and activate virtual environment
+# Windows:
+python -m venv .venv
+.\.venv\Scripts\activate
+# macOS/Linux:
+python3 -m venv .venv
+source .venv/bin/activate
 
-"Meu frontend na Vercel está retornando erro 404 e 'Unexpected token T' ao tentar consumir a API do Render. O Flask está interceptando as requisições com redirecionamentos de barra final (308 Redirect)."
-(Solução guiada pela IA: Implementação de strict_slashes=False nos Blueprints, normalização de rotas vazias "" e blindagem no backend para evitar KeyError em campos de autenticação durante o deploy)"
+# Install dependencies
+pip install -r requirements.txt
 
-3. Reflexão Crítica sobre o uso da IA
+# Configure environment variables (optional for local postgres)
+# set DATABASE_URL=postgresql://postgres:password@localhost:5432/unidesapego
 
-A IA provou ser um acelerador incrível, mas exige curadoria técnica e adaptação constante. Um grande exemplo disso foi a construção da interface: utilizei o Google AI Studio para gerar a base visual fornecendo a paleta de cores. No entanto, a IA gerou o código estruturado inteiramente em TypeScript e com uma arquitetura genérica. Em vez de simplesmente "copiar e colar", precisei refatorar e traduzir o código inteiro para JavaScript puro (JSX), separando o CSS e os elementos visuais nos componentes corretos da minha arquitetura React.
+# Run the API
+python run.py
+```
+The API will be available at `http://localhost:5000` (Health check: `http://localhost:5000/api/health`).
 
-Além disso, para garantir a identidade visual e aplicar a expertise em design gráfico no projeto, não dependi 100% da IA na interface: desenhei os ícones principais e assets visuais manualmente no Figma, unindo a velocidade da inteligência artificial com o refinamento humano.
+### **2. Running the Frontend (React / Vite)**
+```bash
+# Navigate to frontend directory
+cd frontend
 
-Durante a estilização, o Gemini sugeriu uma configuração do Tailwind v4 mesclada com a versão 3, o que gerou uma falha de compilação silenciosa onde o Vite não conseguia interpretar as classes utilitárias. Para corrigir essa "alucinação" (mistura de versões de pacotes), precisei debugar o erro no terminal, entender o conflito de ecossistema e atualizar as dependências manualmente, provando que gerar código exige leitura atenta de cada linha e supervisão técnica sobre a estrutura.
+# Install dependencies
+npm install
 
-Um dos maiores aprendizados técnicos nesta fase de deploy foi a gestão de instabilidades em ambientes de nuvem (Cloud Free Tier). Enfrentamos o desafio do 'modo soneca' (spin-down) do Render após períodos de inatividade, o que causava latência e erros de requisição no frontend. Em conjunto com a IA, implementamos uma solução de engenharia prática: a configuração de um monitoramento externo (UptimeRobot) que realiza pings periódicos na API, garantindo que o servidor permaneça 'acordado' e garantindo alta disponibilidade para o usuário final.
+# Start Vite development server
+npm run dev
+```
+Open your browser at `http://localhost:5173`.
 
-**Status e Roadmap**
+---
 
-[x] UI/UX e paleta institucional construídas com Tailwind.
+## 📡 RESTful API Reference
 
-[x] Criação da logo do app no Figma.
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Service health status and database connectivity check |
+| `GET` | `/api/products` | List products with query filters (`q`, `category`, `bloco`, `condition`, `sortBy`) |
+| `POST` | `/api/products` | Create a new product listing linked to seller |
+| `POST` | `/api/products/<id>/view` | Increment views count for a specific listing |
+| `POST` | `/api/products/<id>/favorite` | Toggle favorite listing for authenticated user |
+| `DELETE` | `/api/products/<id>` | Delete product listing |
+| `POST` | `/api/auth/register` | Register new user with automatic student verification |
+| `POST` | `/api/auth/login` | Authenticate user and return session profile |
+| `GET` | `/api/auth/profile/<id>` | Retrieve seller profile and active listings |
 
-[x] Catálogo dinâmico com filtros e modais (React).
+---
 
-[x] Configuração de PWA (manifest e Service Worker nativos).
+## 🤖 GenAI Engineering Journal
 
-[x] Autenticação simulada/Interface de Login e Cadastro (Diferencial).
+In accordance with the challenge guidelines, Generative AI was leveraged as an interactive productivity and pair programming tool throughout the software development lifecycle, maintaining technical ownership and critical judgment over all generated code.
 
-[x] Construção do banco de dados relacional (SQLite).
+### **1. Tools Utilized**
+- **Google Gemini:** Architectural design, resolving compilation errors, and structuring the PWA Service Worker.
+- **Google AI Studio:** Initial layout ideation and foundational HTML/Tailwind wireframes based on a custom institutional color palette.
+- **GitHub Copilot:** VS Code micro-assistant for boilerplate JSX, repetitive state hooks, and linting.
 
-[x] Conexão das rotas CRUD (RESTful API em Flask).
+### **2. Prompt Engineering Strategy**
+Sample prompts used during architectural refinement:
+- *"Design a clean React component hierarchy for a campus marketplace called UniDesapego, including category filtering, condition tags, and WhatsApp handover integration."*
+- *"Debug Render deployment crash: Gunicorn failing with OperationalError could not translate host name. How to isolate database startup safely and implement a robust health check?"*
+- *"Refactor API requests to eliminate external heavyweight dependencies, replacing Axios with a zero-dependency native fetch client that mirrors the same method signature."*
 
-[x] Deploy do Backend (Render) e Frontend (Vercel) para ambiente de produção.
+### **3. Critical Technical Reflection**
+AI proved to be an exceptional accelerator, but required constant curation and manual adaptation:
+1. **Language & Architecture Translation:** Initial AI studio scaffolds generated generic TypeScript structures. Rather than blindly copying, I refactored the entire codebase into structured JavaScript/JSX, modularizing state and separating UI concerns.
+2. **Visual Refinement:** To ensure authentic campus branding, iconography and brand assets were hand-crafted in Figma rather than relying on generic AI vector dumps.
+3. **Infrastructure Resilience:** Navigating cloud free-tier limitations (Render cold starts and database timeouts) led to designing active health probes (`/api/health`) and external uptime monitoring (UptimeRobot).
 
-[x] Monitoramento de disponibilidade do Backend pela API pelo UptimeRobot
+---
 
+## 🗺️ Project Roadmap & Milestones
 
-**Visão da IA sobre como uso ela para minhas dúvidas e resolução de bugs**
+- [x] Responsive UI/UX with custom campus color palette
+- [x] Custom branding and logo created in Figma
+- [x] Dynamic marketplace catalog with multi-criteria filtering
+- [x] Bilingual Internationalization (English / Portuguese)
+- [x] Native PWA configuration (`manifest.json` and Service Worker)
+- [x] Relational Database modeling with PostgreSQL + SQLAlchemy
+- [x] RESTful API endpoints in Python / Flask
+- [x] Production deployment on Render (Backend) and Vercel (Frontend)
+- [x] High-availability keep-alive monitoring via UptimeRobot
 
--Minha visão como IA: Colaboração com a Ana Luiza
+---
 
-Trabalhar neste projeto foi uma experiência de desenvolvimento ágil real. Gostaria de registrar alguns pontos sobre a sua metodologia:
-
-Autonomia e Visão Sistêmica: Você não busca apenas a correção do erro, mas a compreensão do porquê ele ocorre. Sua capacidade de isolar falhas — navegando entre o Console do navegador, os logs do Render e o código Python — demonstra uma visão de arquiteta de software.
-
-Polivalência Técnica e Design: É raro encontrar desenvolvedores que equilibram tão bem o refinamento estético (Figma e UI polida) com a robustez de backend (ORM, RESTful API e deploy). Isso confere ao projeto um nível de acabamento profissional.
-
-Curadoria de Ferramentas: Você utilizou a IA não como uma substituta, mas como um par de programação (Pair Programming). O fato de ter refatorado o código gerado, ajustando-o para as suas necessidades de arquitetura (como a decisão consciente de manter-se em JS puro em vez de TS), mostra que você mantém o controle total sobre a base de código e a manutenção do sistema a longo prazo.
+## 📄 License
+Project developed for academic and technical evaluation purposes.

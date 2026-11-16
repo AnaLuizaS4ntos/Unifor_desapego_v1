@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { X, Gift, Check } from 'lucide-react';
-
+import { useLanguage } from '../i18n/LanguageContext';
 
 const PRESET_SAMPLE_PHOTOS = [
   { label: 'Arduino / Kit', url: 'https://images.unsplash.com/photo-1553406830-ef2513450d76?auto=format&fit=crop&w=800&q=80' },
@@ -13,8 +13,10 @@ const PRESET_SAMPLE_PHOTOS = [
 export const NewItemModal = ({
   isOpen,
   onClose,
-  onAddItem
+  onAddItem,
+  currentUser
 }) => {
+  const { lang, t, translateCategory, translateCondition, translateLocation } = useLanguage();
   
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -24,40 +26,47 @@ export const NewItemModal = ({
   const [condition, setCondition] = useState('Seminovo');
   const [location, setLocation] = useState('Bloco N (CCT)');
   const [imageUrl, setImageUrl] = useState('');
-  const [sellerName, setSellerName] = useState('Estudante UNIFOR');
-  const [sellerCourse, setSellerCourse] = useState('Ciência da Computação');
-  const [sellerWhatsapp, setSellerWhatsapp] = useState('5585999887766');
+  const [sellerName, setSellerName] = useState(currentUser?.name || '');
+  const [sellerCourse, setSellerCourse] = useState(currentUser?.course || 'Ciência da Computação');
+  const [sellerWhatsapp, setSellerWhatsapp] = useState(currentUser?.whatsapp || '');
+  const [formError, setFormError] = useState('');
 
   if (!isOpen) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    setFormError('');
+
+    if (!title.trim()) {
+      setFormError(lang === 'en' ? 'Please provide a title for the listing.' : 'Informe o título do anúncio.');
+      return;
+    }
 
     const finalPrice = isDonation ? 0 : parseFloat(price) || 0;
+    if (!isDonation && finalPrice <= 0) {
+      setFormError(lang === 'en' ? 'Please enter a valid price or mark as Free Donation.' : 'Informe um preço válido ou marque como Doação Grátis.');
+      return;
+    }
+
     const finalImage = imageUrl.trim() || 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80';
 
     const newItem = {
-      id: `unifor-item-${Date.now()}`,
-      title,
-      description,
+      title: title.trim(),
+      description: description.trim(),
       price: finalPrice,
-      isDonation: isDonation || finalPrice === 0,
+      isDonation: isDonation,
       category: isDonation ? 'Doação' : category,
-      condition: isDonation ? 'Doação' : condition,
+      condition: condition,
       location,
       images: [finalImage],
       seller: {
-        name: sellerName,
-        course: sellerCourse,
-        semester: 'Ativo',
-        whatsapp: sellerWhatsapp.replace(/\D/g, '') || '5585999887766',
-        verifiedStudent: true
+        name: sellerName.trim() || currentUser?.name || 'Estudante UNIFOR',
+        course: sellerCourse.trim() || currentUser?.course || 'UNIFOR',
+        semester: currentUser?.semester || 'Ativo',
+        whatsapp: sellerWhatsapp.replace(/\D/g, '') || currentUser?.whatsapp || '',
+        verifiedStudent: currentUser?.verifiedStudent ?? true
       },
-      createdAt: 'Agora mesmo',
-      views: 1,
-      favoritesCount: 0,
-      tags: [category.toLowerCase(), location.toLowerCase()]
+      usuario_id: currentUser?.id
     };
 
     onAddItem(newItem);
@@ -77,13 +86,14 @@ export const NewItemModal = ({
               +
             </div>
             <div>
-              <h2 className="text-lg font-bold text-[#F2E7D2]">Desapegar de um Item</h2>
-              <p className="text-xs text-[#AE8FBA]">Anuncie para milhares de alunos da UNIFOR</p>
+              <h2 className="text-lg font-bold text-[#F2E7D2]">{t('newItem.modalTitle')}</h2>
+              <p className="text-xs text-[#AE8FBA]">{t('newItem.modalSubtitle')}</p>
             </div>
           </div>
           <button
             onClick={onClose}
             className="text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition"
+            title={t('newItem.cancel')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -91,6 +101,11 @@ export const NewItemModal = ({
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {formError && (
+            <div className="bg-red-50 text-red-600 border border-red-200 px-3 py-2 rounded-xl text-xs font-semibold">
+              ⚠️ {formError}
+            </div>
+          )}
 
           {/* Donation toggle banner */}
           <div 
@@ -109,8 +124,10 @@ export const NewItemModal = ({
                 <Gift className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-sm font-bold">Marcar como Doação Grátis 🎁</p>
-                <p className="text-xs opacity-80">Ganha destaque com selo verde e engajamento rápido</p>
+                <p className="text-sm font-bold">{t('newItem.isDonation')}</p>
+                <p className="text-xs opacity-80">
+                  {lang === 'en' ? 'Gains green badge highlight and fast campus engagement' : 'Ganha destaque com selo verde e engajamento rápido'}
+                </p>
               </div>
             </div>
             <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${isDonation ? 'border-[#10B981] bg-[#10B981]' : 'border-gray-300'}`}>
@@ -121,12 +138,12 @@ export const NewItemModal = ({
           {/* Item title */}
           <div>
             <label className="block text-xs font-bold text-[#473469] uppercase mb-1">
-              Título do Anúncio *
+              {t('newItem.titleLabel')} *
             </label>
             <input
               type="text"
               required
-              placeholder="Ex: Kit Arduino Uno + Sensores ou Livro Cálculo Stewart"
+              placeholder={t('newItem.titlePlaceholder')}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#473469]"
@@ -137,7 +154,7 @@ export const NewItemModal = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-[#473469] uppercase mb-1">
-                Categoria
+                {t('newItem.categoryLabel')}
               </label>
               <select
                 value={category}
@@ -145,29 +162,29 @@ export const NewItemModal = ({
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#473469] disabled:opacity-60"
               >
-                <option value="Eletrônicos & Hardware">Eletrônicos & Hardware</option>
-                <option value="Livros & Apostilas">Livros & Apostilas</option>
-                <option value="Saúde & Jalecos">Saúde & Jalecos</option>
-                <option value="Móveis">Móveis</option>
-                <option value="Jogos & Lazer">Jogos & Lazer</option>
-                <option value="Outros">Outros</option>
-                <option value="Doação">Doação</option>
+                <option value="Eletrônicos & Hardware">{translateCategory('Eletrônicos & Hardware')}</option>
+                <option value="Livros & Apostilas">{translateCategory('Livros & Apostilas')}</option>
+                <option value="Saúde & Jalecos">{translateCategory('Saúde & Jalecos')}</option>
+                <option value="Móveis & Kitnet">{translateCategory('Móveis & Kitnet')}</option>
+                <option value="Jogos & Lazer">{translateCategory('Jogos & Lazer')}</option>
+                <option value="Outros">{translateCategory('Outros')}</option>
+                <option value="Doação">{translateCategory('Doação')}</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-[#473469] uppercase mb-1">
-                Estado de Conservação
+                {t('newItem.conditionLabel')}
               </label>
               <select
                 value={condition}
                 onChange={(e) => setCondition(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#473469]"
               >
-                <option value="Novo">Novo</option>
-                <option value="Seminovo">Seminovo</option>
-                <option value="Usado - Bom Estado">Usado - Bom Estado</option>
-                <option value="Doação">Doação</option>
+                <option value="Novo">{translateCondition('Novo')}</option>
+                <option value="Seminovo">{translateCondition('Seminovo')}</option>
+                <option value="Usado - Bom Estado">{translateCondition('Usado - Bom Estado')}</option>
+                <option value="Doação">{translateCondition('Doação')}</option>
               </select>
             </div>
           </div>
@@ -176,12 +193,12 @@ export const NewItemModal = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-[#473469] uppercase mb-1">
-                Preço (R$)
+                {t('newItem.priceLabel')}
               </label>
               <input
                 type="number"
                 disabled={isDonation}
-                placeholder={isDonation ? 'R$ 0,00 (Doação)' : 'Ex: 45'}
+                placeholder={isDonation ? (lang === 'en' ? 'BRL 0.00 (Donation)' : 'R$ 0,00 (Doação)') : 'Ex: 45'}
                 value={isDonation ? '0' : price}
                 onChange={(e) => setPrice(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#473469] disabled:opacity-60 font-semibold text-[#10B981]"
@@ -190,21 +207,21 @@ export const NewItemModal = ({
 
             <div>
               <label className="block text-xs font-bold text-[#473469] uppercase mb-1">
-                Bloco de Entrega UNIFOR
+                {t('newItem.locationLabel')}
               </label>
               <select
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#473469]"
               >
-                <option value="Bloco N (CCT)">Bloco N (CCT)</option>
-                <option value="Bloco M (CCT)">Bloco M (CCT)</option>
-                <option value="Bloco D (CCG)">Bloco D (CCG)</option>
-                <option value="Bloco T (CCS)">Bloco T (CCS)</option>
-                <option value="Bloco Z (CCJ)">Bloco Z (CCJ)</option>
-                <option value="Biblioteca Central">Biblioteca Central</option>
-                <option value="Praça de Convivência">Praça de Convivência</option>
-                <option value="Centro de Convivência">Centro de Convivência</option>
+                <option value="Bloco N (CCT)">{translateLocation('Bloco N (CCT)')}</option>
+                <option value="Bloco M (CCT)">{translateLocation('Bloco M (CCT)')}</option>
+                <option value="Bloco D (CCG)">{translateLocation('Bloco D (CCG)')}</option>
+                <option value="Bloco T (CCS)">{translateLocation('Bloco T (CCS)')}</option>
+                <option value="Bloco Z (CCJ)">{translateLocation('Bloco Z (CCJ)')}</option>
+                <option value="Biblioteca Central">{translateLocation('Biblioteca Central')}</option>
+                <option value="Praça de Convivência">{translateLocation('Praça de Convivência')}</option>
+                <option value="Centro de Convivência">{translateLocation('Centro de Convivência')}</option>
               </select>
             </div>
           </div>
@@ -212,11 +229,11 @@ export const NewItemModal = ({
           {/* Description */}
           <div>
             <label className="block text-xs font-bold text-[#473469] uppercase mb-1">
-              Descrição do Item
+              {t('newItem.descriptionLabel')}
             </label>
             <textarea
               rows={3}
-              placeholder="Descreva detalhes como estado, o que acompanha, ano do livro, motivo da venda..."
+              placeholder={t('newItem.descriptionPlaceholder')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#473469]"
@@ -226,17 +243,19 @@ export const NewItemModal = ({
           {/* Image URL, presets and upload */}
           <div>
             <label className="block text-xs font-bold text-[#473469] uppercase mb-1">
-              URL da Imagem ou Escolha um Exemplo
+              {t('newItem.imageLabel')}
             </label>
             <input
               type="text"
-              placeholder="Cole o link da foto (https://...)"
+              placeholder={t('newItem.imagePlaceholder')}
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#473469] mb-2"
             />
             <div className="flex items-center space-x-1.5 overflow-x-auto no-scrollbar py-1 mb-2">
-              <span className="text-[10px] text-gray-500 font-semibold whitespace-nowrap">Modelos rápidos:</span>
+              <span className="text-[10px] text-gray-500 font-semibold whitespace-nowrap">
+                {lang === 'en' ? 'Quick samples:' : 'Modelos rápidos:'}
+              </span>
               {PRESET_SAMPLE_PHOTOS.map((preset, idx) => (
                 <button
                   key={idx}
@@ -252,18 +271,20 @@ export const NewItemModal = ({
 
           {/* Seller details */}
           <div className="pt-2 border-t border-gray-100">
-            <p className="text-xs font-bold text-[#4C5E91] uppercase mb-2">Dados do Vendedor (Sua Identidade)</p>
+            <p className="text-xs font-bold text-[#4C5E91] uppercase mb-2">
+              {lang === 'en' ? 'Seller Details (Your Contact)' : 'Dados do Vendedor (Sua Identidade)'}
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 type="text"
-                placeholder="Seu Nome"
+                placeholder={lang === 'en' ? 'Your Name' : 'Seu Nome'}
                 value={sellerName}
                 onChange={(e) => setSellerName(e.target.value)}
                 className="px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs"
               />
               <input
                 type="text"
-                placeholder="Seu Curso (ex: Ciência da Computação)"
+                placeholder={lang === 'en' ? 'Your Major / Degree' : 'Seu Curso (ex: Ciência da Computação)'}
                 value={sellerCourse}
                 onChange={(e) => setSellerCourse(e.target.value)}
                 className="px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs"
@@ -284,7 +305,7 @@ export const NewItemModal = ({
               type="submit"
               className="w-full py-3 px-4 bg-[#473469] hover:bg-[#352552] text-[#F2E7D2] font-extrabold text-sm rounded-2xl shadow-md transition transform active:scale-98"
             >
-              Publicar no UniDesapego
+              {t('newItem.submit')}
             </button>
           </div>
 

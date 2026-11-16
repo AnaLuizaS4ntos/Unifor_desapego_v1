@@ -1,131 +1,85 @@
-**AQUI DEDICO TODAS as ANOTAÇÕES E IDEIAS DO PROCESSO DO SITE PENSADO POR MIM**
-**Caso seja recrutador leia o meu README ATENTAMENTE, aqui só são chuva de ideias e meu bloco de notas do projeto**
+# Development Roadmap & Technical Architecture Notes
 
-**passos do desafio com configuração de pastas conforme a linguagem que vou usar para o projeto**
+This document contains engineering notes, architecture decisions, and workflow planning for the **UniDesapego** platform.
 
-**[LINGUAGENS QUE ESCOLHI: Python, Flask, React]**
-
-**MEUS COMENTARIOS NO CÓDIGO ESTÃO EM INGLÊS**
-
-
--- criar um marketplace de desapego --
-
-[]config pasta .venv
-[] instalar o microframework (pip install flask flask-cors) e depois (python.exe -m pip install --upgrade pip)
-[]config permissão do venv no windowns
-
-
-## como criar pastas pelo terminal
--mkdir nomedapasta
--cd nomedapasta
--echo > nomedoarquivo.py/html/js, etc
-
-------usando Vite para organizar as pastas do jeito que montei nesse arquivo------
-usei os comandos:
-cd ..
-cd frontend
-npm create vite@latest . -- --template react
-npm install
-
--------
-intalando o axios para o HTTP se conecte com o servidor de APIs externas no react
-
-cd frontend 
-npm install axios
-npm run dev
-
-----------
-
-
-**1. backend**
-        -criar pastas
-        -config flask
-        -config JSON
-
-    **minha estrutura de pastas para o backend**
-        backend/
-        app/
-            __init__.py        #Inicializa a app Flask e carrega extensões
-        routes/            
-            auth.py        
-            products.py    
-            categories.py  
-        models/            # Modelos do banco (ex: SQLAlchemy)
-            user.py
-            product.py
-        services/         
-        tests/
-        config.py              #Configurações de dev, prod e banco de dados
-        extensions.py          #Instâncias de db, cors, jwt, etc.
-        requirements.txt       
-        run.py                 
-
---
-comando pra ativar o .venv dentro do backend:
-
-cd backend
-.\.venv\Scripts\Activate.ps1
+**Selected Tech Stack:** Python (Flask), React (Vite), PostgreSQL (SQLAlchemy), TailwindCSS.
 
 ---
-criar as rotas para o marketplace
 
--auth
-    autenticação de login e cadastro(post)
+## 🏗️ Repository Architecture
 
+```text
+unidesapego-unifor/
+├── backend/                  # Python / Flask RESTful API
+│   ├── app/
+│   │   ├── models/           # SQLAlchemy Database Entities
+│   │   │   ├── usuarios.py   # User accounts, student verification
+│   │   │   ├── produto.py    # Marketplace listings, views counter
+│   │   │   └── favorito.py   # User saved favorites junction table
+│   │   ├── routes/           # RESTful Blueprints
+│   │   │   ├── auth.py       # Login, register, profile
+│   │   │   └── products.py   # Product CRUD, filters, views, favorites
+│   │   └── database.py       # SQLAlchemy instance
+│   ├── requirements.txt      # Python dependencies (Flask, psycopg2, Gunicorn)
+│   └── run.py                # Server entrypoint & seed initialization
+│
+├── frontend/                 # React (Vite) Single Page Application
+│   ├── public/               # Static assets & PWA manifest
+│   ├── src/
+│   │   ├── assets/           # Logos, illustrations
+│   │   ├── components/       # Modular UI components
+│   │   │   ├── Header.jsx    # Nav, search, bilingual switcher
+│   │   │   ├── CategoryBar.jsx # Dynamic category chips
+│   │   │   ├── FilterBar.jsx # Campus block, condition, sorting
+│   │   │   ├── ItemCard.jsx  # Grid item card
+│   │   │   ├── ItemListItem.jsx # List view row
+│   │   │   ├── ItemDetailModal.jsx # Full item detail & WhatsApp contact
+│   │   │   ├── NewItemModal.jsx # Item publication modal
+│   │   │   ├── AuthModal.jsx # Login & registration modal
+│   │   │   └── MobileBottomNav.jsx # Bottom mobile navigation
+│   │   ├── i18n/             # Bilingual internationalization (EN / PT)
+│   │   ├── services/         # API HTTP client & service layer
+│   │   │   ├── api.js        # Zero-dependency native fetch client
+│   │   │   ├── authService.js# Authentication methods
+│   │   │   └── productService.js # Listings CRUD & analytics
+│   │   ├── App.jsx           # Root layout & state manager
+│   │   └── main.jsx          # React DOM entry point
+│   └── package.json          # Frontend scripts and dependencies
+│
+└── README.md                 # Main English documentation
+```
 
--products
-    anuncio dos produtos disponiveis 
-    -lista com todos os produtos cadastrados (get)
-    -descrição dos produtos id(get)
-    -criar novo anuncio de produto(post)
-    -editar o anuncio que vai postar(put)
-    -CRUD do produto anunciado(delete)
+---
 
--categories
-    categoria do produto que vai ser anunciado no unifor desapega(get)
+## 🎯 Implementation Phases
 
-----
-depois de fazer todas as rotas e ajustar a API baixar as coisas do render
+### Phase 1: Backend Foundation (Completed)
+- [x] Set up Python virtual environment (`.venv`)
+- [x] Configure Flask application factory and blueprints
+- [x] Model PostgreSQL relational schema with SQLAlchemy (`usuarios`, `produtos`, `favoritos`)
+- [x] Implement database seeding with sample campus listings
+- [x] Add resilient database connectivity handler in `run.py` to prevent deploy crashes
 
+### Phase 2: RESTful Endpoints & Data Contracts (Completed)
+- [x] `POST /api/auth/register`: User creation with automatic `@unifor.br` verification
+- [x] `POST /api/auth/login`: Credential validation and session delivery
+- [x] `GET /api/products`: Full query filtering (`q`, `category`, `bloco`, `condition`, `sortBy`)
+- [x] `POST /api/products`: Publish listing linked to seller
+- [x] `POST /api/products/<id>/view`: Real-time atomic views incrementer
+- [x] `POST /api/products/<id>/favorite`: Persistent user favorites toggling
+- [x] `DELETE /api/products/<id>`: Delete product listing
+- [x] `GET /api/health`: Health probe and database connectivity diagnostics
 
-**2. frontend**
-        -criar pastas
-        -config react
+### Phase 3: Frontend Architecture & Services (Completed)
+- [x] Vite + React single-page structure
+- [x] Zero-dependency HTTP client (`services/api.js`) supporting environment variables (`VITE_API_URL`)
+- [x] Service layers for products and authentication
+- [x] Responsive layout with grid/list view switcher
+- [x] Multi-criteria search and filter bars
+- [x] Bilingual Internationalization system (English & Portuguese toggle)
 
-    **minha estrutura de pastas para o frontend**
-        -public/
-            -favicon, html e estáticos
-
-        -src/
-            -img
-            -components
-            -layouts           
-            -pages             
-            -routes                  
-            -services  #aqui é a chamada da API
-            -styles 
-
-----
-
--usar o App.jsx para o front end e conectar a API
-
-
-**3. fazer design do site web e mobile**
-        -usar figma e react
-        -usar Google Studio Ia só pra dar aquela ajuda e pegar só o design fazendo tudo do zero no meu projeto
-
-**4. versão mobile**
-
-**5. fazer deploy**
-
-    -fazer o banco de dados no render com um bd de PostgreAQL e um deploy só da pasta do meu backend
-    -fazer o deploy no Versel do meu frontend e fazer o ajuste de HTTP pra API conversar de uma pasta pra outra
-
-    -deixar o banco de dados do Postgre no meu notebook com a port
-
-
-
----------
-
-https://uni-desapego-d2od.onrender.com/api/products link da api para uso de carregamento de dados
-
+### Phase 4: Production Deployment & Verification (Active)
+- [x] Deploy Frontend to Vercel
+- [x] Deploy Backend Web Service to Render (`gunicorn run:app`)
+- [x] Wire up environment variables (`DATABASE_URL`, `VITE_API_URL`)
+- [x] Configure UptimeRobot monitor to prevent free-tier sleep cycles

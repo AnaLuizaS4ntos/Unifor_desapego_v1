@@ -8,16 +8,17 @@ import {
   Gamepad2, 
   Package 
 } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const CATEGORIES = [
-  { name: 'Todos', label: 'Todos os Itens', icon: Sparkles },
-  { name: 'Doação', label: 'Doações Grátis', icon: Gift },
-  { name: 'Eletrônicos & Hardware', label: 'Eletrônicos & Hardware', icon: Cpu },
-  { name: 'Livros & Apostilas', label: 'Livros & Apostilas', icon: BookOpen },
-  { name: 'Saúde & Jalecos', label: 'Saúde & Jalecos', icon: Stethoscope },
-  { name: 'Móveis & Kitnet', label: 'Móveis & Kitnet', icon: Armchair },
-  { name: 'Jogos & Lazer', label: 'Jogos & Lazer', icon: Gamepad2 },
-  { name: 'Outros', label: 'Outros Desapegos', icon: Package },
+  { name: 'Todos', icon: Sparkles },
+  { name: 'Doação', icon: Gift },
+  { name: 'Eletrônicos & Hardware', icon: Cpu },
+  { name: 'Livros & Apostilas', icon: BookOpen },
+  { name: 'Saúde & Jalecos', icon: Stethoscope },
+  { name: 'Móveis & Kitnet', icon: Armchair },
+  { name: 'Jogos & Lazer', icon: Gamepad2 },
+  { name: 'Outros', icon: Package },
 ];
 
 export const CategoryBar = ({
@@ -25,6 +26,8 @@ export const CategoryBar = ({
   onSelectCategory,
   categoryCounts
 }) => {
+  const { translateCategory } = useLanguage();
+
   return (
     <div className="bg-white border-b border-[#AE8FBA]/20 py-3 px-4 shadow-xs sticky top-[100px] sm:top-[75px] z-30">
       <div className="max-w-7xl mx-auto">
@@ -34,6 +37,7 @@ export const CategoryBar = ({
             const isSelected = selectedCategory === cat.name;
             const count = categoryCounts[cat.name] || 0;
             const isDonationCat = cat.name === 'Doação';
+            const label = translateCategory(cat.name);
 
             return (
               <button
@@ -50,7 +54,7 @@ export const CategoryBar = ({
                 }`}
               >
                 <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : isDonationCat ? 'text-[#10B981]' : 'text-[#4C5E91]'}`} />
-                <span>{cat.label}</span>
+                <span>{label}</span>
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
                     isSelected

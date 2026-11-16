@@ -1,5 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
-import axios from 'axios';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Header } from './components/Header';
 import { CategoryBar } from './components/CategoryBar';
 import { FilterBar } from './components/FilterBar';
@@ -9,35 +8,28 @@ import { ItemDetailModal } from './components/ItemDetailModal';
 import { NewItemModal } from './components/NewItemModal';
 import { PaletteShowcaseModal } from './components/PaletteShowcaseModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { AuthModal } from './components/AuthModal'; // my import model
+import { AuthModal } from './components/AuthModal';
+import { getProducts, createProduct, deleteProduct, incrementProductView, toggleProductFavorite } from './services/productService';
+import { getStoredUser, setStoredUser, clearStoredUser } from './services/authService';
+import { useLanguage } from './i18n/LanguageContext';
 import { Sparkles } from 'lucide-react';
-import './index.css'
+import './index.css';
 import './App.css';
 
 export default function App() {
+  const { lang, t } = useLanguage();
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [currentUser, setCurrentUser] = useState(() => {
-    const saved = localStorage.getItem('unifor_user');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) { console.error(e); }
-    }
-    return null;
-  });
+  const [currentUser, setCurrentUser] = useState(() => getStoredUser());
 
   useEffect(() => {
-    if (currentUser) {
-      localStorage.setItem('unifor_user', JSON.stringify(currentUser));
-    } else {
-      localStorage.removeItem('unifor_user');
-    }
+    setStoredUser(currentUser);
   }, [currentUser]);
 
-  
   const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
   
   const [favoriteIds, setFavoriteIds] = useState(() => {
-    
     const saved = localStorage.getItem('unifor_marketplace_favs');
     if (saved) {
       try { return JSON.parse(saved); } catch (e) { console.error(e); }
@@ -49,49 +41,55 @@ export default function App() {
     localStorage.setItem('unifor_marketplace_favs', JSON.stringify(favoriteIds));
   }, [favoriteIds]);
 
-  // Integration with a Backend, my axios
-  useEffect(() => {
-    const fetchAPI = async () => {
-      try {
-        const response = await axios.get("https://uni-desapego-d2od.onrender.com/api/products")
-        
-        setItems(response.data);
-
-      } catch (error) {
-        console.error("Backend não encontrado, carregando dados de teste visuais...", error);
-       
-        setItems([
-          {
-            id: 'item-1',
-            title: 'Kit Arduino Uno R3 + Sensores',
-            description: 'Usado por 1 semestre na disciplina de Hardware. Funciona perfeitamente.',
-            price: 120,
-            isDonation: false,
-            category: 'Eletrônicos & Hardware',
-            condition: 'Usado - Bom Estado',
-            location: 'Bloco N (CCT)',
-            images: ['https://images.unsplash.com/photo-1553406830-ef2513450d76?auto=format&fit=crop&w=800&q=80'],
-            seller: { name: 'Ana', course: 'Ciência da Computação', semester: 'Ativo', whatsapp: '5585999999999', verifiedStudent: true },
-            createdAt: 'Hoje', views: 12, favoritesCount: 2, tags: ['arduino', 'cct']
-          },
-          {
-            id: 'item-2',
-            title: 'Cálculo I - Stewart (Volume 1)',
-            description: 'Livro do Stewart, algumas marcações a lápis mas super conservado.',
-            price: 0,
-            isDonation: true,
-            category: 'Livros & Apostilas',
-            condition: 'Seminovo',
-            location: 'Biblioteca Central',
-            images: ['https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80'],
-            seller: { name: 'Lucas', course: 'Engenharia', semester: 'Ativo', whatsapp: '5585999999999', verifiedStudent: true },
-            createdAt: 'Ontem', views: 45, favoritesCount: 5, tags: ['calculo', 'livro']
-          }
-        ]);
+  // Carrega produtos da API (com suporte a fallback caso o backend esteja iniciando)
+  const fetchProductsFromApi = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await getProducts();
+      if (Array.isArray(data) && data.length > 0) {
+        setItems(data);
+      } else {
+        // Se a API retornou vazia ou banco zerado, mantém fallback
+        setItems(prev => prev.length > 0 ? prev : []);
       }
-    };
-    fetchAPI();
+    } catch (error) {
+      console.warn("Backend indisponível no momento, carregando itens padrão de demonstração...", error);
+      setItems([
+        {
+          id: '1',
+          title: 'Kit Arduino Uno R3 + Sensores',
+          description: 'Usado por 1 semestre na disciplina de Hardware. Funciona perfeitamente.',
+          price: 120,
+          isDonation: false,
+          category: 'Eletrônicos & Hardware',
+          condition: 'Usado - Bom Estado',
+          location: 'Bloco N (CCT)',
+          images: ['https://images.unsplash.com/photo-1553406830-ef2513450d76?auto=format&fit=crop&w=800&q=80'],
+          seller: { name: 'Lucas Ferreira', course: 'Ciência da Computação', semester: '6º Semestre', whatsapp: '5585988776655', verifiedStudent: true },
+          createdAt: 'Hoje', views: 84, favoritesCount: 2, tags: ['arduino', 'cct']
+        },
+        {
+          id: '2',
+          title: 'Cálculo I - Stewart (Volume 1)',
+          description: 'Livro do Stewart, algumas marcações a lápis mas super conservado.',
+          price: 0,
+          isDonation: true,
+          category: 'Livros & Apostilas',
+          condition: 'Seminovo',
+          location: 'Biblioteca Central',
+          images: ['https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80'],
+          seller: { name: 'Mariana Duarte', course: 'Engenharia Civil', semester: '8º Semestre', whatsapp: '5585999887766', verifiedStudent: true },
+          createdAt: 'Ontem', views: 142, favoritesCount: 5, tags: ['calculo', 'livro']
+        }
+      ]);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchProductsFromApi();
+  }, [fetchProductsFromApi]);
 
   // Filter states
   const [searchQuery, setSearchQuery] = useState('');
@@ -115,26 +113,41 @@ export default function App() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Action of function 
-  const handleToggleFavorite = (id) => {
+  // Ações de Favorito com sincronização no backend
+  const handleToggleFavorite = async (id) => {
     setFavoriteIds(prev => {
       const exists = prev.includes(id);
       const updated = exists ? prev.filter(f => f !== id) : [...prev, id];
       showToast(exists ? 'Item removido dos salvos' : 'Item salvo com sucesso! ❤️');
       return updated;
     });
+
+    if (currentUser?.id) {
+      await toggleProductFavorite(id, currentUser.id);
+    }
+  };
+
+  // Abrir detalhes com contador real de visualizações
+  const handleOpenQuickView = (item) => {
+    setQuickViewItem(item);
+    
+    // Incremento real no PostgreSQL
+    incrementProductView(item.id).then(res => {
+      if (res && res.views) {
+        setItems(prev => prev.map(p => p.id === item.id ? { ...p, views: res.views } : p));
+        setQuickViewItem(current => current && current.id === item.id ? { ...current, views: res.views } : current);
+      }
+    });
   };
 
   const handleAddItem = async (newItem) => {
     try {
-      // 1.Security check: ensures a user is logged in.
       if (!currentUser) {
         showToast("Erro: Você precisa fazer login para anunciar!");
         setIsAuthModalOpen(true);
         return;
       }
 
-      // 2.Construct the object exactly as your Flask app (products.py) expects 
       const produtoParaBackend = {
         title: newItem.title,
         description: newItem.description,
@@ -144,56 +157,55 @@ export default function App() {
         location: newItem.location,
         images: newItem.images || [],
         isDonation: newItem.isDonation,
-        usuario_id: currentUser.id //Getting the REAL user ID 
+        usuario_id: currentUser.id
       };
 
-      // 3.Sends the POST request to the backend.
-      const response = await axios.post("https://uni-desapego-d2od.onrender.com/api/products/", produtoParaBackend);
+      const res = await createProduct(produtoParaBackend);
 
-      // 4.If successful, the screen updates instantly with the ID generated by the database
       const itemSalvo = {
         ...newItem,
-        id: response.data.id, 
+        id: res.id || String(Date.now()), 
         seller: {
           name: currentUser.name,
           whatsapp: currentUser.whatsapp || "Não informado",
-          verifiedStudent: true
+          verifiedStudent: currentUser.verifiedStudent ?? true
         },
         favoritesCount: 0,
-        views: 0,
+        views: 1,
         createdAt: "Agora"
       };
 
       setItems(prev => [itemSalvo, ...prev]);
-      setIsNewItemModalOpen(false); //Closes the modal if it is open
-      showToast('✨ Anúncio publicado com sucesso no banco de dados!');
+      setIsNewItemModalOpen(false);
+      showToast(t('toast.itemCreated'));
 
     } catch (error) {
       console.error("Erro ao salvar produto:", error);
-      showToast("Erro ao publicar o anúncio. Verifique se o backend está rodando!");
+      showToast(lang === 'en' ? 'Error publishing listing. Check if backend is running.' : 'Erro ao publicar o anúncio. Verifique se o backend está rodando!');
     }
   };
 
-  //Function to delete an item (Delete own listing)
+  // Excluir anúncio
   const handleDeleteItem = async (itemId) => {
     try {
-      await axios.delete(`https://uni-desapego-d2od.onrender.com/api/products/${itemId}`);
-
-      setItems(prev => prev.filter(item => item.id !== itemId));
-      showToast('Anúncio excluído com sucesso! ');
-      
+      await deleteProduct(itemId);
+      setItems(prev => prev.filter(item => String(item.id) !== String(itemId)));
+      showToast(t('toast.itemDeleted'));
       setQuickViewItem(null); 
-
     } catch (error) {
       console.error("Erro ao excluir item:", error);
-      showToast("Erro ao excluir o anúncio.");
+      showToast(lang === 'en' ? 'Error deleting listing.' : 'Erro ao excluir o anúncio.');
     }
   };
 
   const handleContactWhatsApp = (item) => {
     const cleanNum = item.seller.whatsapp.replace(/\D/g, '');
-    const priceText = item.isDonation ? 'Doação Grátis 🎁' : `R$ ${item.price}`;
-    const text = `Olá ${item.seller.name}! Vi seu anúncio no UniDesapego UNIFOR: *${item.title}* (${priceText}). Ainda está disponível? Gostaria de combinar no ${item.location}!`;
+    const priceText = item.isDonation 
+      ? (lang === 'en' ? 'Free Donation 🎁' : 'Doação Grátis 🎁') 
+      : (lang === 'en' ? `BRL ${item.price}` : `R$ ${item.price}`);
+    const text = lang === 'en'
+      ? `Hello ${item.seller.name}! I saw your listing on UniDesapego UNIFOR: *${item.title}* (${priceText}). Is it still available? I would like to arrange handover at ${item.location}!`
+      : `Olá ${item.seller.name}! Vi seu anúncio no UniDesapego UNIFOR: *${item.title}* (${priceText}). Ainda está disponível? Gostaria de combinar no ${item.location}!`;
     const url = `https://wa.me/${cleanNum}?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank');
   };
@@ -208,15 +220,16 @@ export default function App() {
     setSortBy('recent');
   };
 
-  //Login/logout logic
+  // Login/logout logic
   const handleLogin = (user) => {
     setCurrentUser(user);
-    showToast(`Bem-vindo(a), ${user.name}! 🎓`);
+    showToast(`${t('toast.welcome')}, ${user.name}! 🎓`);
   };
 
   const handleLogout = () => {
+    clearStoredUser();
     setCurrentUser(null);
-    showToast('Você saiu da conta.');
+    showToast(t('toast.loggedOut'));
     setIsAuthModalOpen(false);
   };
 
@@ -276,17 +289,16 @@ export default function App() {
         favoritesCount={favoriteIds.length} totalItemsCount={items.length}
         donationCount={donationCount}
         onOpenNewItemModal={() => {
-          //If you're not logged in, it won't let you post a new item! 
+          // If you're not logged in, prompt login
           if (!currentUser) {
             setIsAuthModalOpen(true);
-            showToast("Faça login para desapegar de um item!");
+            showToast(t('toast.loginRequired'));
           } else {
             setIsNewItemModalOpen(true);
           }
         }}
         onOpenPaletteModal={() => setIsPaletteModalOpen(true)}
         selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory}
-        //Passing state of user for the header
         currentUser={currentUser}
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
       />
@@ -305,10 +317,10 @@ export default function App() {
           <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#F2E7D2] tracking-tight">
-                Desapegue do que não usa mais no campus
+                {t('hero.title')}
               </h2>
               <p className="text-xs sm:text-sm text-[#AE8FBA] mt-1.5 max-w-2xl leading-relaxed">
-                De Arduinos de computação a jalecos de medicina. Passe adiante ou encontre o que precisa com entrega rápida nos blocos da UNIFOR.
+                {t('hero.subtitle')}
               </p>
             </div>
           </div>
@@ -329,10 +341,10 @@ export default function App() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         {filteredItems.length === 0 ? (
           <div className="bg-white rounded-3xl p-10 text-center border border-[#AE8FBA]/20 shadow-xs max-w-lg mx-auto my-12">
-            <h3 className="text-lg font-bold text-[#473469] mb-1">Nenhum item encontrado</h3>
-            <p className="text-xs text-gray-500 mb-6">Experimente limpar a busca ou publicar o seu!</p>
-            <button onClick={handleResetFilters} className="px-4 py-2.5 bg-[#473469] text-white text-xs font-bold rounded-xl">
-              Limpar Filtros
+            <h3 className="text-lg font-bold text-[#473469] mb-1">{t('empty.title')}</h3>
+            <p className="text-xs text-gray-500 mb-6">{t('empty.subtitle')}</p>
+            <button onClick={handleResetFilters} className="px-4 py-2.5 bg-[#473469] text-white text-xs font-bold rounded-xl shadow-xs transition hover:bg-[#352552]">
+              {t('empty.clearButton')}
             </button>
           </div>
         ) : viewMode === 'grid' ? (
@@ -342,7 +354,7 @@ export default function App() {
                 key={item.id} item={item}
                 isFavorite={favoriteIds.includes(item.id)}
                 onToggleFavorite={handleToggleFavorite}
-                onQuickView={setQuickViewItem}
+                onQuickView={handleOpenQuickView}
                 onContactWhatsApp={handleContactWhatsApp}
               />
             ))}
@@ -354,7 +366,7 @@ export default function App() {
                 key={item.id} item={item}
                 isFavorite={favoriteIds.includes(item.id)}
                 onToggleFavorite={handleToggleFavorite}
-                onQuickView={setQuickViewItem}
+                onQuickView={handleOpenQuickView}
                 onContactWhatsApp={handleContactWhatsApp}
               />
             ))}
@@ -374,6 +386,7 @@ export default function App() {
       <NewItemModal
         isOpen={isNewItemModalOpen} onClose={() => setIsNewItemModalOpen(false)}
         onAddItem={handleAddItem}
+        currentUser={currentUser}
       />
 
       <PaletteShowcaseModal
@@ -414,18 +427,18 @@ export default function App() {
       <footer className="mt-16 border-t border-[#AE8FBA]/20 py-8 bg-white text-center text-xs text-[#AE8FBA]">
         <div className="max-w-7xl mx-auto px-4">
           <p className="font-bold text-[#473469] mb-1">
-            UniDesapego — Plataforma de Economia Circular do Campus
+            {t('footer.title')}
           </p>
           <p className="text-[11px] text-gray-500 mb-3">
-            Desenvolvido para alunos de todo o campus
+            {t('footer.subtitle')}
           </p>
           <div className="flex items-center justify-center space-x-4 text-[11px] text-[#4C5E91] font-semibold">
-            <button onClick={() => setIsPaletteModalOpen(true)} className="hover:underline">Paleta de Cores UniDesapego</button>
+            <button onClick={() => setIsPaletteModalOpen(true)} className="hover:underline">{t('footer.palette')}</button>
             <span>•</span>
-            <button onClick={handleResetFilters} className="hover:underline">Ver Todos os Itens</button>
+            <button onClick={handleResetFilters} className="hover:underline">{t('footer.viewAll')}</button>
             <span>•</span>
             <button onClick={() => setIsAuthModalOpen(true)} className="hover:underline">
-              {currentUser ? 'Meu Perfil' : 'Fazer Login'}
+              {currentUser ? t('footer.profile') : t('footer.login')}
             </button>
           </div>
         </div>

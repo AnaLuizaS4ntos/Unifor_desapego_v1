@@ -1,4 +1,5 @@
 import { Home, Gift, PlusCircle, Heart, Palette } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export const MobileBottomNav = ({
   activeTab,
@@ -8,6 +9,8 @@ export const MobileBottomNav = ({
   onOpenNewItemModal,
   onOpenPaletteModal
 }) => {
+  const { lang, t } = useLanguage();
+
   return (
     <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#473469] border-t border-[#AE8FBA]/30 text-white py-2 px-3 shadow-2xl">
       <div className="flex items-center justify-around max-w-md mx-auto">
@@ -20,7 +23,7 @@ export const MobileBottomNav = ({
           }`}
         >
           <Home className="w-5 h-5" />
-          <span className="text-[10px] mt-0.5">Explorar</span>
+          <span className="text-[10px] mt-0.5">{lang === 'en' ? 'Explore' : 'Explorar'}</span>
         </button>
 
         {/* Donations */}
@@ -31,7 +34,7 @@ export const MobileBottomNav = ({
           }`}
         >
           <Gift className="w-5 h-5 text-[#10B981]" />
-          <span className="text-[10px] mt-0.5">Doações</span>
+          <span className="text-[10px] mt-0.5">{t('header.donations')}</span>
           {donationCount > 0 && (
             <span className="absolute -top-1 -right-1 bg-[#10B981] text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center">
               {donationCount}
@@ -47,7 +50,9 @@ export const MobileBottomNav = ({
           <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#10B981] to-[#059669] text-white flex items-center justify-center shadow-lg border-2 border-[#473469] transform active:scale-95">
             <PlusCircle className="w-7 h-7" />
           </div>
-          <span className="text-[10px] font-extrabold text-[#10B981] mt-0.5">Desapegar</span>
+          <span className="text-[10px] font-extrabold text-[#10B981] mt-0.5">
+            {lang === 'en' ? 'Post +' : 'Desapegar'}
+          </span>
         </button>
 
         {/* Favorites */}
@@ -58,7 +63,7 @@ export const MobileBottomNav = ({
           }`}
         >
           <Heart className={`w-5 h-5 ${activeTab === 'favorites' ? 'fill-[#F79EB1]' : ''}`} />
-          <span className="text-[10px] mt-0.5">Salvos</span>
+          <span className="text-[10px] mt-0.5">{t('header.saved')}</span>
           {favoritesCount > 0 && (
             <span className="absolute -top-1 -right-1 bg-[#F79EB1] text-[#473469] text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center">
               {favoritesCount}

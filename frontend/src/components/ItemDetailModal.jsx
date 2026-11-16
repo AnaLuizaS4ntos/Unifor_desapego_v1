@@ -1,5 +1,4 @@
 import { useState } from 'react';
-
 import { 
   X, 
   MapPin, 
@@ -13,7 +12,7 @@ import {
   Building2,
   Trash2
 } from 'lucide-react';
-
+import { useLanguage } from '../i18n/LanguageContext';
 
 export const ItemDetailModal = ({
   item,
@@ -24,7 +23,7 @@ export const ItemDetailModal = ({
   onContactWhatsApp,
   onDeleteItem
 }) => {
-  
+  const { lang, t, translateCategory, translateCondition, translateLocation } = useLanguage();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -36,7 +35,6 @@ export const ItemDetailModal = ({
     setTimeout(() => setCopiedLink(false), 2500);
   };
 
-  //Checks if the current user is the owner of the ad
   const isMyItem = currentUser && item.seller && item.seller.name === currentUser.name;
 
   return (
@@ -49,6 +47,7 @@ export const ItemDetailModal = ({
         <button
           onClick={onClose}
           className="absolute top-4 right-4 z-20 bg-white/90 hover:bg-white text-[#473469] p-2 rounded-full shadow-md transition"
+          title={t('detail.close')}
         >
           <X className="w-5 h-5" />
         </button>
@@ -66,16 +65,16 @@ export const ItemDetailModal = ({
             {item.isDonation ? (
               <span className="bg-[#10B981] text-white text-xs font-black px-3 py-1 rounded-full shadow-md flex items-center space-x-1">
                 <Gift className="w-4 h-4" />
-                <span>DOAÇÃO GRÁTIS</span>
+                <span>{t('card.freeDonation').toUpperCase()}</span>
               </span>
             ) : (
               <span className="bg-[#473469] text-[#F2E7D2] text-sm font-black px-3.5 py-1 rounded-full shadow-md border border-[#AE8FBA]/40">
-                R$ {Number(item.price || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                {lang === 'en' ? `BRL ${Number(item.price || 0).toFixed(2)}` : `R$ ${Number(item.price || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
               </span>
             )}
 
             <span className="bg-white/90 backdrop-blur-md text-[#473469] text-xs font-bold px-3 py-1 rounded-full">
-              {item.condition}
+              {translateCondition(item.condition)}
             </span>
           </div>
 
@@ -105,10 +104,10 @@ export const ItemDetailModal = ({
             <div>
               <div className="flex items-center space-x-2 text-xs font-semibold text-[#4C5E91] mb-1">
                 <span className="bg-[#F2E7D2] text-[#473469] px-2.5 py-0.5 rounded-full">
-                  {item.category}
+                  {translateCategory(item.category)}
                 </span>
                 <span>• {item.createdAt}</span>
-                <span>• {item.views} visualizações</span>
+                <span>• {item.views} {t('card.views')}</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-[#473469]">
                 {item.title}
@@ -119,7 +118,7 @@ export const ItemDetailModal = ({
               <button
                 onClick={handleShare}
                 className="p-2.5 rounded-full bg-[#F8F7FA] hover:bg-[#F2E7D2] text-[#473469] border border-[#AE8FBA]/30 transition"
-                title="Compartilhar"
+                title="Share"
               >
                 {copiedLink ? <Check className="w-5 h-5 text-[#10B981]" /> : <Share2 className="w-5 h-5" />}
               </button>
@@ -131,7 +130,7 @@ export const ItemDetailModal = ({
                     ? 'bg-[#F79EB1] text-[#473469] border-[#F79EB1]'
                     : 'bg-[#F8F7FA] text-[#473469] border-[#AE8FBA]/30 hover:bg-[#F79EB1]/20'
                 }`}
-                title="Salvar nos favoritos"
+                title={isFavorite ? t('card.removeSaved') : t('card.saveItem')}
               >
                 <Heart className={`w-5 h-5 ${isFavorite ? 'fill-[#473469]' : ''}`} />
               </button>
@@ -145,22 +144,24 @@ export const ItemDetailModal = ({
                 <Building2 className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs text-gray-500 font-medium">Local de Entrega Recomendado no Campus</p>
+                <p className="text-xs text-gray-500 font-medium">
+                  {lang === 'en' ? 'Recommended Campus Handover Location' : 'Local de Entrega Recomendado no Campus'}
+                </p>
                 <p className="text-sm font-bold text-[#473469] flex items-center gap-1">
                   <MapPin className="w-4 h-4 text-[#F79EB1]" />
-                  {item.location}
+                  {translateLocation(item.location)}
                 </p>
               </div>
             </div>
             <span className="text-[11px] text-[#10B981] font-semibold bg-[#ECFDF5] px-2.5 py-1 rounded-full border border-[#10B981]/20 hidden sm:inline-block">
-              Ponto Seguro UNIFOR
+              {lang === 'en' ? 'UNIFOR Safe Point' : 'Ponto Seguro UNIFOR'}
             </span>
           </div>
 
           {/* Description */}
           <div className="mb-6">
             <h3 className="text-xs font-bold text-[#4C5E91] uppercase tracking-wider mb-2">
-              Descrição do Item
+              {t('detail.description')}
             </h3>
             <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line bg-gray-50 p-4 rounded-2xl border border-gray-100">
               {item.description}
@@ -204,14 +205,16 @@ export const ItemDetailModal = ({
 
               <div className="text-right hidden sm:block">
                 <span className="text-[11px] text-[#AE8FBA] flex items-center gap-1 justify-end">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" /> Negociação Direta
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" /> {lang === 'en' ? 'Direct Exchange' : 'Negociação Direta'}
                 </span>
-                <span className="text-xs text-[#F2E7D2] font-medium">Sem intermediários</span>
+                <span className="text-xs text-[#F2E7D2] font-medium">
+                  {lang === 'en' ? 'No intermediaries' : 'Sem intermediários'}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Action CTA button: Conditional based on whether the item belongs to you or someone else */}
+          {/* Action CTA */}
           {isMyItem ? (
             <div>
               <button
@@ -222,10 +225,10 @@ export const ItemDetailModal = ({
                 className="w-full flex items-center justify-center space-x-2 py-3.5 px-6 bg-red-500 hover:bg-red-600 text-white font-extrabold text-base rounded-2xl shadow-lg transition transform active:scale-98"
               >
                 <Trash2 className="w-5 h-5" />
-                <span>Excluir meu anúncio</span>
+                <span>{t('detail.deleteItem')}</span>
               </button>
               <p className="text-[11px] text-center text-gray-500 mt-2">
-                Como este anúncio é seu, você pode removê-lo a qualquer momento.
+                {lang === 'en' ? 'You can delete your listing at any time.' : 'Como este anúncio é seu, você pode removê-lo a qualquer momento.'}
               </p>
             </div>
           ) : (
@@ -235,10 +238,10 @@ export const ItemDetailModal = ({
                 className="w-full flex items-center justify-center space-x-2 py-3.5 px-6 bg-[#10B981] hover:bg-[#059669] text-white font-extrabold text-base rounded-2xl shadow-lg transition transform active:scale-98"
               >
                 <MessageCircle className="w-5 h-5 fill-white/20" />
-                <span>Chamar no WhatsApp para Combinar Entrega</span>
+                <span>{t('detail.chatWhatsApp')}</span>
               </button>
               <p className="text-[11px] text-center text-gray-500 mt-2">
-                O botão abrirá o WhatsApp com uma mensagem personalizada sobre este item.
+                {lang === 'en' ? 'Clicking opens WhatsApp with a pre-filled message about this item.' : 'O botão abrirá o WhatsApp com uma mensagem personalizada sobre este item.'}
               </p>
             </div>
           )}

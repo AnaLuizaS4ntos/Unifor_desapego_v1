@@ -1,5 +1,6 @@
-import { Search, PlusCircle, Gift, Heart, User, CheckCircle2 } from 'lucide-react';
+import { Search, PlusCircle, Gift, Heart, User, CheckCircle2, Globe } from 'lucide-react';
 import logoUnidesapego from '../assets/Group 1.png';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export const Header = ({
   searchQuery,
@@ -14,38 +15,49 @@ export const Header = ({
   currentUser,
   onOpenAuthModal
 }) => {
+  const { lang, toggleLanguage, t } = useLanguage();
 
   return (
-
     <header className="sticky top-0 z-40 bg-[#473469] text-white shadow-lg border-b border-[#AE8FBA]/30">
       
+      {/* Top micro announcement bar */}
       <div className="bg-[#33224E] text-[#F2E7D2] text-xs py-1.5 px-4 font-medium flex items-center justify-between border-b border-[#AE8FBA]/20">
         <div className="flex items-center space-x-2 max-w-7xl mx-auto w-full justify-between">
           <div className="flex items-center space-x-2 overflow-hidden text-ellipsis whitespace-nowrap">
             <span className="inline-block w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-            <span>UNI Desapego • Feito por alunos de Tecnologia para a comunidade campus</span>
+            <span>{t('header.topBanner')}</span>
           </div>
-          <div className="hidden sm:flex items-center space-x-3 text-xs opacity-90">
-            <span className="flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" /> 100% Gratuito entre Alunos
+
+          <div className="flex items-center space-x-3 text-xs opacity-90">
+            <span className="hidden sm:flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" /> {t('header.freeBadge')}
             </span>
 
+            {/* Language Switcher Pill */}
+            <button
+              onClick={toggleLanguage}
+              className="flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-[#473469] hover:bg-[#4C5E91] text-[#F2E7D2] border border-[#AE8FBA]/40 transition text-[11px] font-bold shadow-xs active:scale-95"
+              title={lang === 'pt' ? 'Switch interface to English' : 'Mudar interface para Português'}
+            >
+              <Globe className="w-3 h-3 text-[#F79EB1]" />
+              <span className={lang === 'pt' ? 'text-[#F79EB1] font-black' : 'opacity-70'}>PT</span>
+              <span className="opacity-40">|</span>
+              <span className={lang === 'en' ? 'text-[#F79EB1] font-black' : 'opacity-70'}>EN</span>
+            </button>
           </div>
         </div>
       </div>
 
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-        {/* flex-wrap e w-full add */}
         <div className="flex flex-wrap items-center justify-between gap-y-3 gap-x-2 w-full">
           
+          {/* Logo & Brand */}
           <div className="flex items-center space-x-3">
             <img 
               src={logoUnidesapego} 
               alt="Logo UniDesapego" 
               className="w-10 h-10 object-contain flex-shrink-0 drop-shadow-sm"
             />
-
             
             <div>
               <div className="flex items-center space-x-2">
@@ -57,7 +69,7 @@ export const Header = ({
                 </span>
               </div>
               <p className="text-[11px] text-[#AE8FBA] hidden sm:block">
-                Marketplace universitário & doações de coisas que você não usa mais
+                {t('header.tagline')}
               </p>
             </div>
           </div>
@@ -68,7 +80,7 @@ export const Header = ({
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#AE8FBA]" />
               <input
                 type="text"
-                placeholder="Buscar Arduino, Jaleco, Cálculo, Monitor, Mesa..."
+                placeholder={t('header.searchPlaceholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-9 py-2 rounded-full bg-[#352552] border border-[#AE8FBA]/40 text-sm text-[#F2E7D2] placeholder-[#AE8FBA]/70 focus:outline-none focus:ring-2 focus:ring-[#F79EB1] focus:border-transparent transition"
@@ -100,7 +112,7 @@ export const Header = ({
               }`}
             >
               <Gift className={`w-3.5 h-3.5 ${onlyDonations ? 'animate-bounce' : 'text-[#10B981]'}`} />
-              <span className="hidden xs:inline">Doações</span>
+              <span className="hidden xs:inline">{t('header.donations')}</span>
               <span className="bg-[#473469] text-[#F2E7D2] text-[10px] px-1.5 py-0.2 rounded-full font-bold ml-1">
                 {donationCount}
               </span>
@@ -119,7 +131,7 @@ export const Header = ({
               }`}
             >
               <Heart className={`w-3.5 h-3.5 ${onlyFavorites ? 'fill-[#473469]' : 'text-[#F79EB1]'}`} />
-              <span>Salvos</span>
+              <span>{t('header.saved')}</span>
               {favoritesCount > 0 && (
                 <span className="bg-[#473469] text-[#F79EB1] text-[10px] px-1.5 py-0.2 rounded-full font-bold">
                   {favoritesCount}
@@ -149,31 +161,30 @@ export const Header = ({
                   className="flex items-center space-x-1.5 text-[#AE8FBA] hover:text-[#F2E7D2] transition font-bold text-xs"
                 >
                   <User className="w-5 h-5" />
-                  <span>Entrar</span>
+                  <span>{t('header.signIn')}</span>
                 </button>
               )}
             </div>
 
-            {/* Desapegar/post new item Button */}
+            {/* Post new item Button */}
             <button
               onClick={onOpenNewItemModal}
               className="flex items-center space-x-2 bg-gradient-to-r from-[#10B981] to-[#059669] hover:from-[#059669] hover:to-[#047857] text-white text-xs sm:text-sm font-bold px-3.5 sm:px-4 py-2 rounded-full shadow-md hover:shadow-lg transition transform active:scale-95"
             >
               <PlusCircle className="w-4 h-4" />
-              {/* The text is invisible on mobile */}
-              <span className="hidden sm:inline">Desapegar +</span>
+              <span className="hidden sm:inline">{t('header.postItem')}</span>
             </button>
 
           </div>
         </div>
 
-        {/* Mobile search input (Visible on mobile) */}
+        {/* Mobile search input */}
         <div className="mt-3 md:hidden">
           <div className="relative w-full">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#AE8FBA]" />
             <input
               type="text"
-              placeholder="Buscar em todos os blocos..."
+              placeholder={t('header.mobileSearchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-9 py-2 rounded-full bg-[#352552] border border-[#AE8FBA]/40 text-sm text-[#F2E7D2] placeholder-[#AE8FBA]/70 focus:outline-none focus:ring-2 focus:ring-[#F79EB1]"

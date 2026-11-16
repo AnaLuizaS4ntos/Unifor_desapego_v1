@@ -1,4 +1,5 @@
 import { Heart, MapPin, Eye, MessageCircle, Gift, UserCheck } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export const ItemCard = ({
   item,
@@ -7,6 +8,8 @@ export const ItemCard = ({
   onQuickView,
   onContactWhatsApp
 }) => {
+  const { lang, t, translateCategory, translateCondition, translateLocation } = useLanguage();
+
   return (
     <div className="bg-white rounded-2xl border border-[#AE8FBA]/25 overflow-hidden card-hover-effect flex flex-col justify-between group relative">
       
@@ -28,17 +31,17 @@ export const ItemCard = ({
           {item.isDonation ? (
             <span className="bg-[#10B981] text-white text-xs font-black px-2.5 py-1 rounded-full shadow-md flex items-center space-x-1 uppercase tracking-wider animate-pulse">
               <Gift className="w-3.5 h-3.5" />
-              <span>Doação Grátis</span>
+              <span>{t('card.freeDonation')}</span>
             </span>
           ) : (
             <span className="bg-[#473469] text-[#F2E7D2] text-xs font-black px-3 py-1 rounded-full shadow-md border border-[#AE8FBA]/30">
-              R$ {item.price.toLocaleString('pt-BR', { minimumFractionDigits: 0 })}
+              {lang === 'en' ? `BRL ${item.price}` : `R$ ${item.price.toLocaleString('pt-BR', { minimumFractionDigits: 0 })}`}
             </span>
           )}
 
           {/* Condition badge */}
           <span className="bg-white/90 backdrop-blur-md text-[#473469] text-[11px] font-semibold px-2.5 py-0.5 rounded-full shadow-xs">
-            {item.condition}
+            {translateCondition(item.condition)}
           </span>
         </div>
 
@@ -53,7 +56,7 @@ export const ItemCard = ({
               ? 'bg-[#F79EB1] text-[#473469]'
               : 'bg-white/80 hover:bg-white text-[#473469] hover:text-[#E25B78]'
           }`}
-          title={isFavorite ? 'Remover dos salvos' : 'Salvar item'}
+          title={isFavorite ? t('card.removeSaved') : t('card.saveItem')}
         >
           <Heart className={`w-4 h-4 ${isFavorite ? 'fill-[#473469]' : ''}`} />
         </button>
@@ -61,7 +64,7 @@ export const ItemCard = ({
         {/* Campus location tag */}
         <div className="absolute bottom-2.5 left-2.5 z-10 flex items-center space-x-1 text-[11px] font-medium bg-[#473469]/80 backdrop-blur-sm text-white px-2.5 py-0.5 rounded-full">
           <MapPin className="w-3 h-3 text-[#F79EB1]" />
-          <span className="truncate max-w-[140px]">{item.location}</span>
+          <span className="truncate max-w-[140px]">{translateLocation(item.location)}</span>
         </div>
       </div>
 
@@ -70,7 +73,7 @@ export const ItemCard = ({
         <div>
           {/* Category and date */}
           <div className="flex items-center justify-between text-[11px] text-[#AE8FBA] font-medium mb-1">
-            <span className="text-[#4C5E91] font-semibold">{item.category}</span>
+            <span className="text-[#4C5E91] font-semibold">{translateCategory(item.category)}</span>
             <span>{item.createdAt}</span>
           </div>
 
@@ -101,7 +104,7 @@ export const ItemCard = ({
                 <p className="text-xs font-semibold text-[#473469] truncate flex items-center gap-1">
                   {item.seller.name}
                   {item.seller.verifiedStudent && (
-                    <UserCheck className="w-3 h-3 text-[#10B981] inline-block" title="Aluno UNIFOR verificado" />
+                    <UserCheck className="w-3 h-3 text-[#10B981] inline-block" title={t('card.verifiedStudent')} />
                   )}
                 </p>
                 <p className="text-[10px] text-gray-500 truncate">{item.seller.course}</p>
@@ -116,7 +119,7 @@ export const ItemCard = ({
               className="w-full flex items-center justify-center space-x-1 py-1.5 px-2 bg-[#F8F7FA] hover:bg-[#F2E7D2] text-[#473469] text-xs font-semibold rounded-xl transition border border-[#AE8FBA]/30"
             >
               <Eye className="w-3.5 h-3.5 text-[#4C5E91]" />
-              <span>Ver Detalhes</span>
+              <span>{t('card.quickView')}</span>
             </button>
 
             <button

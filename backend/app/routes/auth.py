@@ -4,154 +4,90 @@ from app.models.usuarios import Usuario
 
 auth_bp = Blueprint("auth", __name__)
 
+def check_unifor_student(email):
+    """Verifica se o e-mail pertence ao domínio institucional da UNIFOR"""
+    if not email:
+        return False
+    email_clean = email.strip().lower()
+    return email_clean.endswith("@unifor.br") or email_clean.endswith("@edu.unifor.br")
+
 # ==================================================
-# REGISTER USER
+# 1. CADASTRO DE ESTUDANTE (REGISTER)
+# ==================================================
 @auth_bp.route("/register", methods=["POST"], strict_slashes=False)
 def register():
-    dados = request.get_json()
+    dados = request.get_json() or {}
 
-    if not dados:
-        return jsonify({
-            "erro": "Nenhum dado enviado."
-        }), 400
+    nome = dados.get("name") or dados.get("nome")
+    email = dados.get("email")
+    senha = dados.get("password") or dados.get("senha")
+    curso = dados.get("course") or dados.get("curso") or "UNIFOR"
+    semestre = dados.get("semester") or dados.get("semestre") or "Ativo"
+    telefone = dados.get("whatsapp") or dados.get("telefone") or ""
 
-    usuario_existente = Usuario.query.filter_by(
-        email=dados["email"]
-    ).first()
+    if not nome or not email or not senha:
+        return jsonify({"erro": "Nome, e-mail e senha são obrigatórios."}), 400
 
+    email_clean = email.strip().lower()
+    usuario_existente = Usuario.query.filter_by(email=email_clean).first()
     if usuario_existente:
-        return jsonify({
-            "erro": "Este e-mail já está cadastrado."
-        }), 400
+        return jsonify({"erro": "Este e-mail já está cadastrado."}), 400
 
-    usuario = Usuario(
-        nome=dados["name"],
-        email=dados["email"],
-        curso=dados.get("course"),
-        semestre=dados.get("semester"),
-        telefone=dados.get("whatsapp")
+    is_verified = check_unifor_student(email_clean)
+    foto_avatar = dados.get("avatarUrl") or f"https://api.dicebear.com/7.x/bottts/svg?seed={email_clean}"
+
+    novo_usuario = Usuario(
+        nome=nome.strip(),
+        email=email_clean,
+        curso=curso.strip(),
+        semestre=semestre.strip(),
+        telefone=telefone.strip(),
+        foto=foto_avatar,
+        verified_student=is_verified
     )
+    novo_usuario.set_password(senha)
 
-    senha_usuario = dados.get("senha") or dados.get("password") or ""
-    usuario.set_password(senha_usuario)
-
-    db.session.add(usuario)
+    db.session.add(novo_usuario)
     db.session.commit()
 
     return jsonify({
         "mensagem": "Usuário cadastrado com sucesso!",
-        "usuario": {
-            "id": usuario.id,
-            "name": usuario.nome,
-            "email": usuario.email,
-            "course": usuario.curso,
-            "semester": usuario.semestre,
-            "whatsapp": usuario.telefone
-        }
+        "usuario": novo_usuario.to_dict()
     }), 201
 
 
 # ==================================================
-# LOGIN
+# 2. LOGIN DE USUÁRIO
+# ==================================================
 @auth_bp.route("/login", methods=["POST"], strict_slashes=False)
 def login():
-    dados = request.get_json()
+    dados = request.get_json() or {}
 
-    #Searches for the user by email
-    usuario = Usuario.query.filter_by(
-        email=dados.get("email")
-    ).first()
+    email = dados.get("email")
+    senha = dados.get("password") or dados.get("senha")
 
-    if usuario is None:
-        return jsonify({
-            "erro": "Usuário não encontrado."
-        }), 404
+    if not email or not senha:
+        return jsonify({"erro": "Informe e-mail e senha."}), 400
 
-    # Take the password sent by the frontend (whether it's "password" or "senha")
-    senha_recebida = dados.get("password") or dados.get("senha")
+    email_clean = email.strip().lower()
+    usuario = Usuario.query.filter_by(email=email_clean).first()
 
-    #Checks if the password matches the one in the database.
-    if not usuario.check_password(senha_recebida):
-        return jsonify({
-            "erro": "Senha incorreta."
-        }), 401
+    if usuario is None or not usuario.check_password(senha):
+        return jsonify({"erro": "E-mail ou senha incorretos."}), 401
 
     return jsonify({
-        "usuario": {
-            "id": usuario.id,
-            "name": usuario.nome,
-            "email": usuario.email,
-            "course": usuario.curso,
-            "semester": usuario.semestre,
-            "whatsapp": usuario.telefone,
-            "verifiedStudent": True
-        }
+        "mensagem": "Login realizado com sucesso!",
+        "usuario": usuario.to_dict()
     }), 200
 
+
 # ==================================================
-# PROFILE
+# 3. PERFIL DO USUÁRIO
+# ==================================================
 @auth_bp.route("/profile/<int:id>", methods=["GET"], strict_slashes=False)
 def perfil(id):
     usuario = Usuario.query.get(id)
-
     if usuario is None:
-        return jsonify({
-            "erro": "Usuário não encontrado."
-        }), 404
+        return jsonify({"erro": "Usuário não encontrado."}), 404
 
-    return jsonify({
-        "id": usuario.id,
-        "name": usuario.nome,
-        "email": usuario.email,
-        "course": usuario.curso,
-        "semester": usuario.semestre,
-        "whatsapp": usuario.telefone,
-        "verifiedStudent": True
-    })
-
-# ==================================================
-# EDIT PROFILE
-@auth_bp.route("/profile/<int:id>", methods=["PUT"], strict_slashes=False)
-def editar_perfil(id):
-    usuario = Usuario.query.get(id)
-
-    if usuario is None:
-        return jsonify({
-            "erro": "Usuário não encontrado."
-        }), 404
-
-    dados = request.get_json()
-
-    usuario.nome = dados.get("name", usuario.nome)
-    usuario.email = dados.get("email", usuario.email)
-    usuario.curso = dados.get("course", usuario.curso)
-    usuario.semestre = dados.get("semester", usuario.semestre)
-    usuario.telefone = dados.get("whatsapp", usuario.telefone)
-
-    if dados.get("senha"):
-        senha_usuario = dados.get("senha") or dados.get("password") or ""
-        usuario.set_password(senha_usuario)
-
-    db.session.commit()
-
-    return jsonify({
-        "mensagem": "Perfil atualizado com sucesso."
-    })
-
-# ==================================================
-# DELETE USER
-@auth_bp.route("/profile/<int:id>", methods=["DELETE"], strict_slashes=False)
-def excluir_usuario(id):
-    usuario = Usuario.query.get(id)
-
-    if usuario is None:
-        return jsonify({
-            "erro": "Usuário não encontrado."
-        }), 404
-
-    db.session.delete(usuario)
-    db.session.commit()
-
-    return jsonify({
-        "mensagem": "Usuário removido com sucesso."
-    })
+    return jsonify({"usuario": usuario.to_dict()}), 200
